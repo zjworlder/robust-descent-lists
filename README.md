@@ -1,42 +1,22 @@
-# Robust descent lists
+# Ordered coverage inversion benchmarks
 
-Python implementation for *Minimum direction lists for common descent under bounded observation error*.
+Version 1.0 accompanies *Critical Growth and Uniform Budget Inversion in Ordered Coverage Optimization*.
 
-The programs compute minimum list lengths for a given error bound and invert the calculation for a fixed budget. They check feasible covers and lower bounds with exact rational arithmetic and outward enclosures.
+Download [ordered-coverage-data-v1.zip](ordered-coverage-data-v1.zip) for the input parameters, threshold brackets, certificates and timing records. Extract the archive and verify its contents with SHA256SUMS.txt. Files use the paths of the numerical supplement (Online Resource 2). The software and instructions for running the experiments are in that supplement.
 
-## Try a threshold search
+## Data dictionary
 
-Use CPython 3.12 from the repository root. The following example needs only the standard library and runs without the article data.
+- work/contact records growth, threshold enclosures, phase bounds and crossover profiles. n is the number of gaps. A list has n + 1 actions.
+- work/measured compares search strategies, fractional orders and trial decisions. The new column in convex.csv is the convex certificate, while the guard in decisions.csv is its unsigned predecessor.
+- work/repeated contains the repeated-search measurements, a cost breakdown and independent witnesses. reference/seed_checks.csv records starting-point checks.
+- triple.csv uses lower and upper slack indices in units of 1e-18 for three competing powers. The coefficients are rational. A profile label groups the fixed or varying coefficients.
+- sharp/certified.csv records conditional decisions. Y and N denote sufficient and insufficient slack. A question mark means deferred. One basis point is 0.01 percent. Margins and D are outward integers in units of 1e-12.
+- sharp/residual.csv uses units of 1e-9 for interval columns marked 1e9. The sign convention is budget minus the passage integral minus the endpoint phase.
+- sharp/contrasts.csv compares two budgets at fixed coefficients. Its last column is an asymptotic prediction. The mixed profile omits the pure-power exterior adjustment.
+- sharp/quadratic.csv contains exact slack brackets and bounds for the scaled relative shortfall. Divide the last four columns by 1e10.
+- sharp/times.csv and sharp/roots.csv give four paired runs each. Durations are in nanoseconds. Slack indices in roots.csv use units of 1e-22. Elapsed times depend on the host.
+- Three identical input copies under sharp/ preserve the relative paths expected by the verification routines. The archive contains 27 data files with 24 distinct contents.
 
-```sh
-cd work
-python -B -X utf8 -c "from fractions import Fraction; from search import find; bounds, counts = find(5, Fraction(1, 2), None); print(bounds, counts)"
-cd ..
-```
+All cases are mathematical benchmarks. No physical measurements or participant data are included.
 
-The two rational endpoints bracket the threshold for five steps. The counters give the number of feasibility tests and recurrence steps. The final argument disables the initial estimate.
-
-## Reproduce the article
-
-This repository distributes source code only. **Online Resource 2** (`ESM_2.zip`) accompanying the manuscript supplies the matching source snapshot, inputs, archived observations, reference outputs and checksums. The full verification driver requires that bundle.
-
-1. Extract the bundle into a new directory. Preserve its structure and leave `work/boxes/previous.zip` compressed.
-2. In the extracted directory, run the commands below with assertions enabled. For a source comparison, the Python files in this revision have the same relative paths and bytes as the corresponding files in the bundle.
-3. Check for a zero exit code and a final `PASS`. The verification uses temporary copies. Timing comparisons use archived measurements.
-
-```sh
-python -I -B -X utf8 run_all.py
-python -I -B -X utf8 run_all.py --plots
-```
-
-The first command uses the standard library. The optional second command requires Matplotlib, NumPy and Pillow (tested with 3.11.0, 2.4.6 and 12.2.0 respectively). It writes figures to a new `regenerated_figures` directory.
-
-## Source guide
-
-- `work/boxes/` constructs and verifies covers for bounded uncertainty sets.
-- `work/contact/` checks passage estimates and phase corrections.
-- `work/search.py`, `work/decision.py` and `work/reuse.py` implement budget inversion and repeated searches.
-- `work/geometry/` evaluates the allocation example from a supplied station table.
-- `run_all.py` coordinates verification and optional figure generation.
-
-Online Resource 1, Section S6.4, gives the scope of the reproducibility checks.
+Archive SHA-256  `e4f6d7df3fef9c246178e26f54b47e045551b3beea1764e2c8f91e4e01d3016a`
