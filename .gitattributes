@@ -1,2 +1,2 @@
-*.py -text
-README.md -text
+* -text
+*.zip binary

@@ -1,4 +1,4 @@
-"""Online Resource 2. Run with CPython 3.12, -I -B -X utf8. No network access needed."""
+"""Robust common descent. Run with CPython 3.12, -I -B -X utf8. No network access needed."""
 from pathlib import Path
 import tempfile,hashlib,shutil,sys,subprocess,csv,io,json,os
 from time import perf_counter
@@ -18,24 +18,28 @@ def call(d,name):
  print(name,p.stdout[-230:].strip(),flush=True)
  if p.returncode:raise RuntimeError(p.stdout[-2500:])
 def run():
- if sys.argv[1:] not in ([],['--dual'],['--plots']):raise SystemExit('run_all.py [--dual | --plots]')
+ if sys.argv[1:] not in ([],['--plots'],['--independent']):raise SystemExit('run_all.py [--plots | --independent]')
  integrity()
  with tempfile.TemporaryDirectory() as td:
   w=Path(td)/'copy'
-  shutil.copytree(src,w)
-  if len(sys.argv)==1:
-   for file in ['check_all','study']:call(w/'work',file)
-  for file in ['cert','counts','steps','verify','marginal','seed_audit','audit_2','gate']:call(w,file)
-  for name in ['contacts.json','limits.csv','passage.csv','marginal.csv','seed_checks.csv']:
+  shutil.copytree(src,w,ignore=shutil.ignore_patterns('.git','.venv','__pycache__','regenerated_figures'))
+  if sys.argv[1:]==['--independent']:
+   for file in ['independent_check','asymmetric','adjacent']:call(w,file)
+   integrity()
+   print('PASS')
+   return
+  if not sys.argv[1:]:
+   call(w/'work','check_all')
+   for file in ['witnesses','printed_ratios']:call(w,file)
+  for file in ['cert', 'counts', 'steps', 'verify', 'marginal', 'gate', 'correlated']:call(w,file)
+  for name in ['contacts.json', 'limits.csv', 'passage.csv', 'marginal.csv']:
    if equivalent(w/name)!=equivalent(src/'reference'/name):raise ValueError('Reproduction failed: '+name)
-  print('MATCH: four contacts, 40 switches, 44 capacities, 12 budget pairs, 128 seed checks',flush=True)
-  if sys.argv[1:]==['--plots']:
-   for file in ['figures','more_plots','other']:call(w,file)
-   for name in ['1','2','3','4','5','6','7','8','9','S1','S2','S3','S4','S5']:
-    assert (w/'plots'/('Fig'+name+'.png')).is_file()
+  if sys.argv[1:]:
+   for file in ['figures', 'more_plots', 'other', 'newplot']:call(w,file)
    out=Path.cwd()/'regenerated_figures'
-   shutil.copytree(w/'plots',out)
-   print(out)
+   out.mkdir()
+   for old,new in {'1': '2', '2': '3', '3': '4', '4': '5', '5': '6', '6': '7', 'S5': '8', 'Extra': '1'}.items():
+    shutil.copyfile(w/'plots'/('Extra.png' if old=='Extra' else 'Fig'+old+'.png'),out/('Fig'+new+'.png'))
  integrity()
  print('Elapsed seconds',round(perf_counter()-start,2))
  print('PASS')

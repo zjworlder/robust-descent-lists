@@ -12,7 +12,7 @@ def rows(p):return list(csv.DictReader(txt(p).splitlines()))
 def chk(x,*args):assert x,args
 import subprocess
 if not sys.argv[1:]:
- for key in ['1','S1','6','7','3','9']:
+ for key in ['1', 'S1', '6', '3']:
   subprocess.run([sys.executable,'-I','-B','-X','utf8',__file__,key],check=True)
  print('PASS')
 if sys.argv[1:]==['1']:
@@ -141,29 +141,6 @@ if sys.argv[1:]==['6']:
 
         fig.savefig(P/'Fig6.png',dpi=240)
     create()
-if sys.argv[1:]==['7']:
-    import matplotlib as mpl
-    mpl.use('Agg')
-    from matplotlib import pyplot as plt
-    mpl.rcParams.update({'pdf.fonttype':42,'font.family':'DejaVu Sans','font.size':11,'axes.spines.top':False,'axes.spines.right':False,'axes.edgecolor':'#a1b1bc','axes.labelcolor':'#233c50','text.color':'#142e41','xtick.color':'#3a5469','ytick.color':'#3a5469'})
-    fig,(ax,bx)=plt.subplots(1,2,figsize=(9.5,3.7))
-    fig.subplots_adjust(left=.084,bottom=.20,right=.98,top=.84,wspace=.28)
-    for a in [ax,bx]:
-        a.set_xlabel(r'$k$   for slack $e=10^{-k}$')
-        a.grid(axis='y',color='#d6e1e4',linewidth=.75);a.set_axisbelow(True)
-        a.set_xticks(range(2,7))
-    for model,eta,col,mark,label in [('linear','0','#243c59','o','1'),('p2','1/1000','#047b76','s','2'),('p4','1/100','#b95726','D','4'),('p6','1/4','#7552a0','^','6')]:
-        for a,file,field,key,lab in [(ax,'counts.csv','model',model,r'$p=$'+label),(bx,'crossover.csv','eta',eta,r'$\eta=$'+str(float(__import__('fractions').Fraction(eta))).rstrip('0').rstrip('.') if eta!='0' else r'$\eta=0$')]:
-            z=[int(r['directions']) for r in rows(A/file) if r[field]==key and int(r['k'])<=6]
-            chk(len(z)==5,'series')
-            a.semilogy(range(2,7),z,marker=mark,c=col,ms=5.5,label=lab,lw=2,markeredgecolor='white',markeredgewidth=.6)
-    ax.set_ylabel('Minimum directions')
-    for a,title in [(ax,'A   Pure contacts'),(bx,'B   Quartic with a quadratic term')]:
-        a.set_title(title,weight='bold',fontsize=12,loc='left',pad=12)
-        a.set_ylim(8,520000)
-        a.legend(loc='upper left',frameon=False,fontsize=10,ncol=2,columnspacing=1.0,handlelength=1.4,handletextpad=.5)
-
-    fig.savefig(P/'Fig7.png',dpi=230)
 if sys.argv[1:]==['3']:
     from pathlib import Path
     import csv,io,zipfile,math
@@ -198,39 +175,3 @@ if sys.argv[1:]==['3']:
     b.legend(loc='upper left',frameon=False,fontsize=8.2,handletextpad=.3,borderaxespad=0)
 
     fig.savefig(P/'Fig3.png',dpi=225,bbox_inches='tight',pad_inches=.04)
-if sys.argv[1:]==['9']:
-    import matplotlib
-    matplotlib.use('Agg')
-    from matplotlib import pyplot as plt
-    from matplotlib.ticker import MultipleLocator
-    from pathlib import Path
-    import json,statistics
-    p=Path(__file__).resolve().parent
-    if (p/'work').exists():p=p/'work'
-    r=json.loads((p/'repeated/summary.json').read_text())
-    plt.rcParams.update({'font.family':'DejaVu Sans','font.size':9,'axes.spines.right':False,'axes.spines.top':False})
-    f,(a,b)=plt.subplots(1,2,figsize=(7.55,3.12),gridspec_kw={'width_ratios':[1.2,1]})
-    f.subplots_adjust(left=.09,right=.98,bottom=.19,top=.82,wspace=.44)
-    for ax in (a,b):
-     ax.spines['left'].set_color('#7d8790');ax.spines['bottom'].set_color('#7d8790')
-     ax.tick_params(length=2,color='#7d8790')
-     ax.set_axisbelow(True)
-     ax.grid(axis='y',color='#d9dfe5',linewidth=.6)
-     ax.axhline(0,color='#69737b',linewidth=.9)
-    for start,style,marker,c,label in ((0,'-','o','#174D73','Forward'),(2,'--','s','#B3502A','Reverse')):
-     vals=[[item['convex']['wall'][j]-item['phase']['wall'][j] for j in range(start,start+2)] for item in (r[str(i)] for i in range(1,9))]
-     ys=[sum(w)/2 for w in vals];errs=[abs(x-y)/2 for x,y in vals]
-     a.errorbar(range(1,9),ys,yerr=errs,color=c,linestyle=style,marker=marker,markerfacecolor='white',markersize=4,capsize=2,lw=1.25,label=label)
-    a.set_xticks(range(1,9));a.set_xlabel('Completed batches');a.set_ylabel('Time saved by phase (s)')
-    a.legend(frameon=False,loc='upper left',fontsize=8)
-    a.set_title('(a)  Cumulative wall time difference',loc='left',fontsize=9.4,pad=9)
-    for i,k in enumerate(['frac','quartic','fixed','band']):
-     g=r[k];v=[x-y for x,y in zip(g['convex']['wall'],g['phase']['wall'])]
-     b.bar(i,statistics.median(v),width=.57,color='#174D73' if min(v)>0 else '#B3502A')
-     b.plot([i,i],[min(v),max(v)],lw=1.1,color='black')
-     b.plot([i,i],[min(v),max(v)],marker='_',color='black',ms=6)
-    b.set_xticks(range(4),['Order\n1.5','Pure\nquartic','Fixed\n1/4','By\nband'])
-    b.set_ylabel('Time saved by phase (s)')
-    b.set_title('(b)  Contributions after eight batches',loc='left',fontsize=9.4,pad=9)
-    f.savefig(P/'Fig9.png',dpi=365,facecolor='white',bbox_inches='tight',pad_inches=.05)
-

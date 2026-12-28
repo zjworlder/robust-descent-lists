@@ -1,0 +1,9 @@
+{
+  "python": "3.12.10",
+  "system": "Windows",
+  "cpu": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+  "setup_ns": 499837200,
+  "baseline_peak": 35749888,
+  "peak_bytes": 37986304,
+  "wall_ns": 13972896400
+}
